@@ -11,13 +11,6 @@
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
-use XoopsModules\Wgdeveloper\Common\ {
-    Configurator,
-    Migrate,
-    MigrateHelper
-};
-
-
 /**
  * Wgdeveloper module for xoops
  *
