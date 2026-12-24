@@ -63,117 +63,17 @@ $GLOBALS['xoopsTpl']->assign('mod_id', $modId);
 switch ($op) {
     case 'show':
     default:
-        $GLOBALS['xoopsTpl']->assign('lang_exec', _WGDEVELOPER_CHECKLANG_EXEC);
+        $GLOBALS['xoopsTpl']->assign('lang_exec', \_AM_WGDEVELOPER_CHECKLANG_EXEC);
         break;
     case 'exec':
-        $GLOBALS['xoopsTpl']->assign('lang_exec', _WGDEVELOPER_CHECKLANG_RE_EXEC);
+        $GLOBALS['xoopsTpl']->assign('lang_exec', \_AM_WGDEVELOPER_CHECKLANG_RE_EXEC);
         if ($modId > 0) {
-            $modDirname = $modDirArr[$modId];
-            if ('' === $modDirname) {
-                \redirect_header('checklang.php', 3, \_AM_MODULEBUILDER_DEVTOOLS_INVALID_MOD);
+            $modDirname = $modDirArr[$modId] ?? '';
+            $modPath    = \XOOPS_ROOT_PATH . '/modules/' . $modDirname;
+            if ('' === $modDirname || !is_dir($modPath . '/language/english')) {
+                \redirect_header('checklang.php', 3, \_AM_WGDEVELOPER_INVALID_PARAM);
             }
-            $modDirnameUpper = \mb_strtoupper($modDirname);
-
-            //scan language files
-            $src_path = \XOOPS_ROOT_PATH . '/modules/' . $modDirname . '/language/english/';
-            $langfiles = [];
-            foreach (scandir($src_path) as $scan) {
-                if (is_file($src_path . $scan) && 'index.html' !== $scan) {
-                    $langfiles[] = $src_path . $scan;
-                }
-            }
-            $moduleConstants = [];
-            foreach ($langfiles as $langfile) {
-                //$constantsBeforeInclude = getUserDefinedConstants();
-                require_once($langfile);
-                //$constantsAfterInclude = getUserDefinedConstants();
-                //$moduleConstants[$langfile] = array_diff_assoc($constantsAfterInclude, $constantsBeforeInclude);
-            }
-            $constantsAfterInclude = getUserDefinedConstants();
-            foreach ($constantsAfterInclude as $constKey => $constValue) {
-                if (mb_strpos($constKey, '_' . $modDirnameUpper . '_') > 0) {
-                    $moduleConstants[$constKey] = $constKey;
-                }
-            }
-
-            //get all php and tpl files from module
-            $check_path = \XOOPS_ROOT_PATH . '/modules/' . $modDirname;
-            $Directory = new RecursiveDirectoryIterator($check_path);
-            $Iterator = new RecursiveIteratorIterator($Directory);
-            $regexFiles = new RegexIterator($Iterator, '/^.+\.(php|tpl)$/i', RegexIterator::GET_MATCH);
-            $modfiles = [];
-            foreach ($regexFiles as $regexFile) {
-                $file = str_replace('\\', '/', $regexFile[0]);
-                if (!\in_array($file, $langfiles)) {
-                    $modfiles[] = $file;
-                }
-            }
-
-            //check all constants in all files
-            $resultCheck = [];
-            foreach ($moduleConstants as $constKey) {
-                $foundMod = 0;
-                $first = '';
-                $foundLang = 'not defined';
-                //search for complete string
-                foreach ($modfiles as $modfile) {
-                    if (mb_strpos(file_get_contents($modfile), $constKey) !== false) {
-                        $foundMod = 1;
-                        $first = $modfile;
-                        break;
-                    }
-                }
-                if (0 == $foundMod) {
-                    //search for concatenated string
-                    $needle = str_replace('_' . $modDirnameUpper . '_', "_' . \$moduleDirNameUpper . '_", $constKey);
-                    foreach ($modfiles as $modfile) {
-                        if (mb_strpos(file_get_contents($modfile), $needle) !== false) {
-                            $foundMod = 1;
-                            $first = $modfile;
-                            break;
-                        }
-                    }
-                }
-                if (0 == $foundMod) {
-                    //search for concatenated string
-                    $needle = str_replace('_' . $modDirnameUpper . '_', "_' . \$moduleDirNameUpper . '_' . '", $constKey);
-                    foreach ($modfiles as $modfile) {
-                        if (mb_strpos(file_get_contents($modfile), $needle) !== false) {
-                            $foundMod = 1;
-                            $first = $modfile;
-                            break;
-                        }
-                    }
-                }
-                foreach ($langfiles as $langfile) {
-                    if (mb_strpos(file_get_contents($langfile), $constKey) !== false) {
-                        $foundLang = $langfile;
-                        break;
-                    }
-                }
-                if ('not defined' == $foundLang) {
-                    //search for concatenated string
-                    $needle = str_replace('_' . $modDirnameUpper . '_', "_' . \$moduleDirNameUpper . '_", $constKey);
-                    foreach ($langfiles as $langfile) {
-                        if (mb_strpos(file_get_contents($langfile), $needle) !== false) {
-                            $foundLang = $langfile;
-                            break;
-                        }
-                    }
-                }
-                if ('not defined' == $foundLang) {
-                    //search for concatenated string
-                    $needle = str_replace('_' . $modDirnameUpper . '_', "_' . \$moduleDirNameUpper . '_' . '", $constKey);
-                    foreach ($langfiles as $langfile) {
-                        if (mb_strpos(file_get_contents($langfile), $needle) !== false) {
-                            $foundLang = $langfile;
-                            break;
-                        }
-                    }
-                }
-                $resultCheck[\basename($foundLang)][] = ['define' => $constKey, 'found' => $foundMod, 'first' => $first];
-            }
-            $GLOBALS['xoopsTpl']->assign('clresults', $resultCheck);
+            $GLOBALS['xoopsTpl']->assign('clresults', checkLanguageConstants($modPath, \mb_strtoupper($modDirname)));
         }
         break;
 }
@@ -185,4 +85,92 @@ function getUserDefinedConstants()
     $constants = get_defined_constants(true);
 
     return ($constants['user'] ?? []);
+}
+
+
+/**
+ * Prüft, welche Konstanten aus language/english im Modul verwendet werden
+ */
+function checkLanguageConstants(string $modPath, string $dirUpper): array
+{
+    $modPath = str_replace('\\', '/', $modPath);
+    $defines = []; // Konstante => Sprachdatei
+    $used    = []; // Bezeichner => erste Fundstelle
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($modPath, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($iterator as $fileInfo) {
+        $file = str_replace('\\', '/', $fileInfo->getPathname());
+        $rel  = mb_substr($file, mb_strlen($modPath) + 1);
+        // nur php/tpl, keine anderen Sprachen als english
+        if (!preg_match('/\.(php|tpl)$/i', $rel) || preg_match('#(^|/)language/(?!english/)#i', $rel)) {
+            continue;
+        }
+        [$fileDefines, $identifiers] = analyzeFile($file, $dirUpper);
+
+        if (0 === mb_strpos($rel, 'language/english/')) {
+            foreach ($fileDefines as $name) {
+                $defines[$name] = $defines[$name] ?? basename($file);
+            }
+        }
+        foreach ($identifiers as $identifier) {
+            $used[$identifier] = $used[$identifier] ?? $file;
+        }
+    }
+
+    ksort($defines);
+    $result = [];
+    foreach ($defines as $name => $langFile) {
+        $result[$langFile][] = [
+            'define' => $name,
+            'found'  => isset($used[$name]) ? 1 : 0,
+            'first'  => $used[$name] ?? '',
+        ];
+    }
+    ksort($result);
+
+    return $result;
+}
+
+/**
+ * Liefert [per define() definierte Namen, alle sonst verwendeten Bezeichner]
+ */
+function analyzeFile(string $file, string $dirUpper): array
+{
+    $code    = (string)file_get_contents($file);
+    $defines = [];
+
+    if ('tpl' === mb_strtolower(pathinfo($file, PATHINFO_EXTENSION))) {
+        $rest = preg_replace('/<\{\*.*?\*\}>/s', ' ', $code); // Smarty-Kommentare
+    } else {
+        // '_AM_' . $moduleDirNameUpper . '_X'  =>  '_AM_MODUL_X'
+        $var  = '\$\w*dirname\w*upper\w*';
+        $code = preg_replace('/([\'"])\s*\.\s*' . $var . '\s*\.\s*\1/i', $dirUpper, $code);
+        $code = preg_replace('/\{' . $var . '\}/i', $dirUpper, $code);
+        // 'CO_MODUL_' . 'WARNING'  =>  'CO_MODUL_WARNING'
+        $code = preg_replace('/(' . preg_quote($dirUpper, '/') . '_?)([\'"])\s*\.\s*\2/', '$1', $code);
+
+        $tokens = array_values(array_filter(token_get_all($code), static function ($token) {
+            return !is_array($token) || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true);
+        }));
+
+        $rest = '';
+        foreach ($tokens as $i => $token) {
+            $text = is_array($token) ? $token[1] : $token;
+            $isDefineName = $i >= 2
+                && is_array($token) && T_CONSTANT_ENCAPSED_STRING === $token[0]
+                && '(' === $tokens[$i - 1]
+                && is_array($tokens[$i - 2]) && 'define' === mb_strtolower(ltrim($tokens[$i - 2][1], '\\'))
+                && ',' === ($tokens[$i + 1] ?? null);
+            if ($isDefineName) {
+                $defines[] = trim($text, '\'"');
+            } else {
+                $rest .= ' ' . $text;
+            }
+        }
+    }
+    preg_match_all('/[A-Za-z_]\w*/', $rest, $matches);
+
+    return [$defines, array_unique($matches[0])];
 }

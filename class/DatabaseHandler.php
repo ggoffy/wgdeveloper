@@ -102,15 +102,16 @@ class DatabaseHandler
                 );
                 continue;
             }
+            $fieldType = '<br><span class="wgd-fieldtype">type: '.$field['type'] . '</span>';
             if ('longtext' === $field['type']) {
-                $form->addElement(new \XoopsFormTextArea($field['key'], $field['key'],  (string)$field['value'],10, 100));
+                $form->addElement(new \XoopsFormTextArea($field['key'] . $fieldType, $field['key'],  (string)$field['value'],10, 100));
             } elseif ('int' === $field['type']
                 || str_contains($field['type'], 'double')
                 || str_contains($field['type'], 'decimal')
                 ) {
-                $form->addElement(new \XoopsFormText($field['key'], $field['key'],20, 255, (string)$field['value']));
+                $form->addElement(new \XoopsFormText($field['key'] . $fieldType, $field['key'],20, 255, (string)$field['value']));
             } else {
-                $form->addElement(new \XoopsFormText($field['key'].' - type: '.$field['type'], $field['key'],50, 255, (string)$field['value']));
+                $form->addElement(new \XoopsFormText($field['key'] . $fieldType, $field['key'],50, 255, (string)$field['value']));
             }
         }
         // To Save

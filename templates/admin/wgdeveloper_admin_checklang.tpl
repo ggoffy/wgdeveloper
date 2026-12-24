@@ -76,9 +76,9 @@
         <div class="wgd-right">
             <h3 class="center">
                 <{if $mod_selected|default:false}>
-                    <{$smarty.const._WGDEVELOPER_CHECKLANG_RESULTS}>
+                    <{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULTS}>
                 <{else}>
-                    <{$smarty.const._WGDEVELOPER_CHECKLANG_NO_MODULE}>
+                    <{$smarty.const._AM_WGDEVELOPER_CHECKLANG_NO_MODULE}>
                 <{/if}>
             </h3>
             <{if $mod_selected|default:false}>
@@ -87,10 +87,10 @@
                     <a class="" href="checklang.php?op=exec&mod_id=<{$mod_id|default:0}>" title="<{$lang_exec|default:''}>"><{$lang_exec|default:''}></a>
                     <{if $clresults|default:''}>
                     <button id="cl-filter-all" type="button" class="active" aria-pressed="true">
-                        <{$smarty.const._WGDEVELOPER_CHECKLANG_SHOW_ALL}>
+                        <{$smarty.const._AM_WGDEVELOPER_CHECKLANG_SHOW_ALL}>
                     </button>
                     <button id="cl-filter-errors" type="button" class="" aria-pressed="false">
-                        <{$smarty.const._WGDEVELOPER_CHECKLANG_SHOW_WARNINGS}>
+                        <{$smarty.const._AM_WGDEVELOPER_CHECKLANG_SHOW_WARNINGS}>
                     </button>
                     <{/if}>
                 </div>
@@ -99,9 +99,9 @@
                     <thead>
                     <tr>
                         <th></th>
-                        <th><{$smarty.const._WGDEVELOPER_CHECKLANG_FILE}></th>
-                        <th><{$smarty.const._WGDEVELOPER_CHECKLANG_DEFINE}></th>
-                        <th><{$smarty.const._WGDEVELOPER_CHECKLANG_FIRST}></th>
+                        <th><{$smarty.const._AM_WGDEVELOPER_CHECKLANG_FILE}></th>
+                        <th><{$smarty.const._AM_WGDEVELOPER_CHECKLANG_DEFINE}></th>
+                        <th><{$smarty.const._AM_WGDEVELOPER_CHECKLANG_FIRST}></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -110,9 +110,9 @@
                         <tr data-found="<{$clresult.found}>">
                             <td>
                                 <{if $clresult.found}>
-                            <img class="wgd-cl-icon24" src="<{$wgdeveloper_icons32_url}>/ok.png" alt="<{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>" title="<{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>">
+                            <img class="wgd-cl-icon24" src="<{$wgdeveloper_icons32_url}>/ok.png" alt="<{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>" title="<{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>">
                                 <{else}>
-                            <img class="wgd-cl-icon24" src="<{$wgdeveloper_icons32_url}>/warning.png" alt="<{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_FAILED}>" title="<{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_FAILED}>">
+                            <img class="wgd-cl-icon24" src="<{$wgdeveloper_icons32_url}>/warning.png" alt="<{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_FAILED}>" title="<{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_FAILED}>">
                                 <{/if}>
                             </td>
                             <td>
@@ -133,15 +133,15 @@
                 </table>
 
                 <div class="col-xs-12" style="margin-bottom:30px;font-size:80%">
-                    <p><{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_LEGEND}></p>
+                    <p><{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_LEGEND}></p>
                     <p>
-                        <img class="wgd-cl-icon16" src="<{$wgdeveloper_icons32_url}>/ok.png" alt="<{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>">
-                        <{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>
-                        <{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_SUCCESS_DESCR}>
+                        <img class="wgd-cl-icon16" src="<{$wgdeveloper_icons32_url}>/ok.png" alt="<{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>">
+                        <{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_SUCCESS}>
+                        <{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_SUCCESS_DESCR}>
                     </p>
                     <p>
-                        <img class="wgd-cl-icon16" src="<{$wgdeveloper_icons32_url}>/warning.png" alt="<{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_FAILED}>">
-                        <{$smarty.const._WGDEVELOPER_CHECKLANG_RESULT_FAILED}>
+                        <img class="wgd-cl-icon16" src="<{$wgdeveloper_icons32_url}>/warning.png" alt="<{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_FAILED}>">
+                        <{$smarty.const._AM_WGDEVELOPER_CHECKLANG_RESULT_FAILED}>
                     </p>
                 </div>
                 <{/if}>
